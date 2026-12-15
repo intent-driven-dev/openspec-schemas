@@ -36,7 +36,7 @@ Affected schema:
 - **GIVEN** a project activates `schema: intent-driven`
 - **WHEN** a new OpenSpec change is created
 - **THEN** `specs` and `design` each require only `proposal` and may proceed in parallel
-- **AND** `adr` requires `design`, and `tasks` requires `specs` and `adr`, giving the flow `proposal -> (specs, design) -> adr -> tasks`.
+- **AND** `adr` requires `design`, and `tasks` requires `specs` and `adr`, so specs feed tasks directly and design feeds tasks through ADR review.
 
 #### Scenario: Specs generate OpenSpec mergeable Markdown by capability
 - **GIVEN** a proposal lists new or modified capabilities
@@ -86,7 +86,8 @@ The `intent-driven` schema SHALL require each change to complete ADR review thro
 - **WHEN** the `adr` artifact identifies a durable architectural decision that is not already captured by an in-force ADR
 - **THEN** the schema instructions MUST direct ADR files to `<repo>/adr/NNNN-kebab-title.md`
 - **AND** `<repo>/adr/` MUST mean a top-level folder beside `openspec/`, not a folder inside `openspec/`
-- **AND** accepted ADR immutability and supersession rules MUST remain intact.
+- **AND** each ADR MUST use the existing title, Status, Date, optional Supersedes, and MADR-short Context, Decision, and Consequences format
+- **AND** prior accepted ADR files MUST remain byte-identical.
 
 #### Scenario: Existing ADRs are context, not completion
 - **GIVEN** a project uses the `intent-driven` schema
@@ -98,8 +99,27 @@ The `intent-driven` schema SHALL require each change to complete ADR review thro
 #### Scenario: Design reads currently in-force ADRs
 - **GIVEN** a project has existing ADR files under `<repo>/adr/`
 - **WHEN** the `design` artifact is created
-- **THEN** the schema instructions require the contributor to identify currently in-force ADRs by walking supersession links
+- **THEN** the schema instructions require the contributor to invoke `architectural-decision-records` to review existing ADRs and identify those in force using accepted records and their supersession links
 - **AND** only currently in-force ADRs constrain the design.
+
+#### Scenario: New decisions wait for explicit approval
+- **GIVEN** ADR review identifies one or more qualifying decisions
+- **WHEN** the contributor invokes `architectural-decision-records` to draft those decisions
+- **THEN** every new ADR starts with status `proposed`
+- **AND** the contributor MUST obtain explicit user confirmation for each decision before promoting its ADR to `accepted`
+- **AND** the change-local manifest MUST remain absent until all qualifying decisions are accepted, keeping tasks blocked.
+
+#### Scenario: A replacement takes effect on acceptance
+- **GIVEN** a proposed ADR names a prior accepted ADR in its `Supersedes` field
+- **WHEN** the replacement is awaiting user confirmation
+- **THEN** the prior accepted ADR remains in force
+- **AND** upon explicit confirmation and promotion of the replacement to `accepted`, the replacement takes effect and the prior ADR is superseded
+- **AND** the prior ADR file remains byte-identical.
+
+#### Scenario: Review completes without new decisions
+- **WHEN** ADR review finds no qualifying decisions
+- **THEN** the contributor MUST write the completed change-local manifest without requesting approval
+- **AND** tasks become ready when the specs artifact is complete.
 
 ### Requirement: Intent-driven schema documentation SHALL explain ADR review and persistence
 The `intent-driven` schema documentation SHALL distinguish the per-change ADR review artifact from durable repository-level ADR files.
@@ -113,6 +133,12 @@ The `intent-driven` schema documentation SHALL distinguish the per-change ADR re
 - **WHEN** a contributor reads `openspec/schemas/intent-driven/README.md`
 - **THEN** it explains that durable ADR files are generated under the target repository's top-level `adr/` folder
 - **AND** it explains that repository-level ADR files are created only when the change introduces a major durable architectural decision.
+
+#### Scenario: ADR review and approval are documented
+- **WHEN** a contributor reads the ADR guidance in the schema README
+- **THEN** it explains how design and ADR review use `architectural-decision-records`
+- **AND** it explains that drafts require explicit user confirmation before acceptance and that supersession takes effect on acceptance
+- **AND** it explains that the manifest is written after all qualifying ADRs are accepted, or immediately when review finds no qualifying decisions.
 
 ### Requirement: Intent-driven schema SHALL validate cleanly
 Changes adding or modifying `openspec/schemas/intent-driven/` SHALL pass OpenSpec schema validation before completion.
@@ -161,7 +187,7 @@ Affected schema:
 - **THEN** task guidance references specs for what to build, design for how to build it, and `<repo>/adr/` for durable architectural commitments to honour.
 
 ### Requirement: Intent-driven README SHALL document the workflow and its companion skills
-The `intent-driven` README MUST describe the schema as a proposal-to-tasks workflow capturing intent, behaviour, design, and durable decisions; document the OpenSpec Markdown delta spec format; show the artifact flow `proposal -> (specs, design) -> adr -> tasks`; document activation as `schema: intent-driven` without a `stack:` key; and retain an "Associated Skills" section listing exactly the skills in the schema's `skills.txt`. Acceptance testing, fenced Gherkin, and specs/code zone isolation MUST be attributed to the `spec-as-source` skill rather than to the schema.
+The `intent-driven` README SHALL explain workflow fit, artifact dependencies, Markdown delta specs, activation without a `stack:` key, and the skills listed in `skills.txt`. It SHALL attribute acceptance testing, fenced Gherkin, and specs/code isolation to `spec-as-source`.
 
 Affected schema:
 - `intent-driven` (`openspec/schemas/intent-driven/`)
@@ -170,7 +196,7 @@ Affected schema:
 - **WHEN** a contributor reads `openspec/schemas/intent-driven/README.md`
 - **THEN** it describes the schema as a proposal-to-tasks workflow for changes needing intent, behaviour, design, and durable architectural decisions
 - **AND** it documents the OpenSpec Markdown delta spec format with an example
-- **AND** it shows the artifact flow `proposal -> (specs, design) -> adr -> tasks`
+- **AND** it shows proposal feeding specs and design in parallel, design feeding ADR review, and specs and ADR review feeding tasks
 - **AND** it documents activation as `schema: intent-driven` with no `stack:` key
 - **AND** it explains when `behaviour-driven` is the better fit.
 
@@ -185,6 +211,12 @@ Affected schema:
 - **THEN** it lists exactly the skills in `openspec/schemas/intent-driven/skills.txt`, each with a one-line purpose
 - **AND** it notes that the install guide's skills step installs them into `.agents/skills/`.
 
+#### Scenario: README documents optional preset activation
+- **WHEN** a contributor reads the activation instructions for `intent-driven`
+- **THEN** the README shows direct selection with `schema: intent-driven`
+- **AND** it explains that OpenSpec 2.4.0 or later can select the schema through an optional preset
+- **AND** it links to the [template's Optional presets guide](https://github.com/intent-driven-dev/intent-driven-template#optional-presets).
+
 ### Requirement: Intent-driven realignment SHALL pass schema validation
 Any change that realigns `openspec/schemas/intent-driven/` with the template project SHALL be verified by OpenSpec validation before completion.
 
@@ -192,7 +224,7 @@ Affected schema:
 - `intent-driven` (`openspec/schemas/intent-driven/`)
 
 #### Scenario: Schema validation passes after realignment
-- **WHEN** implementation changes files under `openspec/schemas/intent-driven/`
+- **WHEN** implementation has changed files under `openspec/schemas/intent-driven/`
 - **THEN** `openspec schema validate intent-driven` passes before the change is considered complete.
 
 #### Scenario: Strict change validation passes
