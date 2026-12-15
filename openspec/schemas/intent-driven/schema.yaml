@@ -161,14 +161,13 @@ artifacts:
 
       Prior decisions (read existing ADRs first):
 
-      Before writing, list every file in <repo>/adr/. Build the supersession
-      graph from each ADR's Supersedes field - an ADR is no longer in force if
-      a later ADR's Supersedes points at it. Only the currently-in-force ADRs
-      (accepted, not superseded) constrain this design. Older superseded ADRs
-      are historical context only and MUST NOT be treated as live commitments.
-      New design choices MUST be coherent with the in-force set. If a current
-      ADR needs to be revisited, do not propose modifying it; flag it under
-      Open Questions and let the adr step record a new superseding ADR.
+      Before writing, invoke the `architectural-decision-records` skill and
+      review every ADR in <repo>/adr/. Determine which ADRs are in force by
+      following Supersedes links from accepted records, including superseded
+      accepted records in a chain. Proposed ADRs do not supersede accepted
+      decisions. Only accepted ADRs that have not been superseded constrain
+      the design. If an in-force decision needs revisiting, flag it under
+      Open Questions for ADR review.
 
 
       Sections:
@@ -203,69 +202,49 @@ artifacts:
     description: Per-change ADR review manifest and durable decision handoff
     template: adr.md
     instruction: >
-      Complete ADR review for this change by writing a concise manifest at
-      openspec/changes/<change>/adr.md. This change-local file is the artifact
-      completion marker for the adr step. Existing files under <repo>/adr/ are
-      required context for the review, but they MUST NOT satisfy completion for
-      a new change.
+      Invoke the `architectural-decision-records` skill to review the design
+      and draft any durable architectural decisions. The change-local manifest
+      at openspec/changes/<change>/adr.md marks completion of this review.
+      Repository-level ADRs provide review context.
 
 
-      If the change introduces a major durable architectural decision, also
-      create an Architecture Decision Record under <repo>/adr/. The path
-      <repo>/adr/ means the target repository's top-level adr/ folder beside
-      openspec/, not any folder inside openspec/. Repository-level ADR files
-      persist across changes and MUST be written outside openspec/.
+      1. Review every ADR in <repo>/adr/, the top-level adr/ directory beside
+      openspec/. Find the in-force decisions by following Supersedes links
+      from accepted records, including superseded accepted records in a chain.
+      Record the highest sequence number already used.
 
 
-      IRON RULE - ADRs are immutable once accepted. You MUST NOT edit a prior
-      ADR file under any circumstance, not its Status, not its body, not its
-      date. To change a previously accepted decision, record a NEW ADR whose
-      Status is "accepted, supersedes ADR-NNNN" and whose `Supersedes:` field
-      names the prior one. Design consumers derive what is currently in force
-      by walking Supersedes links across the folder. The prior ADR's contents
-      stay frozen as a historical record.
+      2. Review design.md for long-term architectural commitments that affect
+      future changes. Draft an ADR for each such decision that is new or that
+      intentionally replaces an in-force decision.
 
 
-      Process:
-
-      1. Read every existing ADR in <repo>/adr/. Build the supersession graph
-      from each ADR's Supersedes field. Note the highest sequence number in
-      use.
-
-      2. Re-read design.md. Identify decisions that meet ALL of these:
-
-      - Establish a long-term architectural commitment (pattern, technology,
-      boundary, contract) - not a tactical implementation detail.
-
-      - Will affect future changes beyond this one.
-
-      - Either aren't already captured by a currently-in-force ADR, OR
-      intentionally diverge from one. If diverging, the new ADR supersedes the
-      prior.
-
-      3. For each qualifying decision, create a NEW repository-level file at
-      <repo>/adr/NNNN-kebab-title.md, where NNNN is a 4-digit sequence one
-      greater than the highest existing. Include title, Status, Date, optional
-      Supersedes, and MADR-short sections: Context, Decision, and
-      Consequences. If this decision replaces a prior in-force ADR, set Status to
-      "accepted, supersedes ADR-NNNN", populate the `Supersedes:` field, and
-      explain in Context why the prior decision is being revisited. Do NOT
-      touch the prior ADR's file.
-
-      4. Write openspec/changes/<change>/adr.md using the template. The
-      manifest MUST state that ADR review completed for this change, list the
-      in-force ADR context reviewed, and reference every repository-level ADR
-      file created for this change. It MUST NOT duplicate full Context,
-      Decision, or Consequences content from repository-level ADR files.
-
-      5. If nothing meets the bar, do not invent ADRs. The manifest MUST
-      explicitly state that no major durable architectural decisions were
-      introduced and no new repository-level ADR files were created.
+      3. Create each draft at <repo>/adr/NNNN-kebab-title.md using the next
+      unused four-digit sequence number after the highest existing number.
+      Include a title, Status set to proposed, Date, optional Supersedes,
+      and MADR-short Context, Decision, and Consequences sections. For a
+      replacement, name the prior ADR in Supersedes and explain why it is
+      being revisited in Context.
 
 
-      Filename convention: NNNN-kebab-title.md (e.g.,
-      0042-use-postgres-for-catalog.md). Sequence is monotonic across the
-      whole repo and never reused.
+      4. Present each draft for review and obtain explicit user confirmation
+      for each decision before changing its Status to accepted. For a
+      replacement, use "accepted, supersedes ADR-NNNN" upon confirmation.
+      Supersession takes effect on acceptance. Keep all prior accepted ADR
+      files byte-identical.
+
+
+      5. Keep openspec/changes/<change>/adr.md absent until every qualifying
+      ADR is accepted. Then use the template to write the manifest. State
+      that ADR review completed, list the in-force ADRs reviewed, and reference
+      every repository-level ADR created for the change. Keep the full Context,
+      Decision, and Consequences sections in their repository-level ADRs.
+
+
+      If review finds no qualifying decisions, write the manifest immediately
+      without requesting approval. Explicitly state that no major durable
+      architectural decisions were introduced and no repository-level ADRs
+      were created.
     requires:
       - design
   - id: tasks

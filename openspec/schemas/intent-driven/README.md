@@ -24,14 +24,21 @@ Set this in `openspec/config.yaml`:
 schema: intent-driven
 ```
 
-No other keys are required to activate the schema.
+Direct selection requires only the `schema` key.
+
+### Optional presets
+
+With OpenSpec 2.4.0 or later, you can also select `intent-driven` through an
+optional preset. Follow the [template's Optional presets guide](https://github.com/intent-driven-dev/intent-driven-template#optional-presets)
+to link a preset and select it under `use`.
 
 ## Stage Gates
 
 Artifact order:
 
 ```text
-proposal -> (specs, design) -> adr -> tasks
+proposal ─┬─> specs ─────────┐
+          └─> design -> adr ─┴─> tasks
 ```
 
 `specs` and `design` each require only the proposal and can proceed in
@@ -96,17 +103,21 @@ alone when you want the artifact discipline without the test harness.
 
 ## ADR Persistence
 
-The `adr` artifact completion signal is the change-local review manifest at
-`openspec/changes/<change>/adr.md`. Existing files under the repository-level
-`adr/` folder are context for a new change; they are not completion evidence
-for that change.
+Use `architectural-decision-records` to identify the in-force ADRs during
+design and draft qualifying decisions during ADR review. Existing files in
+the repository-level `adr/` folder provide context for each change. OpenSpec
+checks for the change-local manifest at `openspec/changes/<change>/adr.md` to
+determine whether that change's review is complete.
 
-Durable ADR files are generated under the target repository's top-level `adr/`
-folder only when the change introduces a major architectural decision that
-should persist beyond the change. They are not written inside the OpenSpec
-change folder. Accepted ADRs are immutable. If a future decision changes a
-prior ADR, create a new ADR that supersedes the old one and leave the original
-file unchanged.
+Draft an ADR under the target repository's top-level `adr/` folder only for
+a major architectural decision that should persist across changes. Each
+draft starts as `proposed` and requires explicit user confirmation before
+acceptance. A replacement supersedes the prior decision only on acceptance.
+The prior ADR file remains byte-identical.
+
+Write the review manifest after all qualifying ADRs are accepted. If review
+finds no qualifying decisions, write it immediately without asking for
+approval.
 
 ## Validate
 

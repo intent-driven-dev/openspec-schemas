@@ -13,7 +13,7 @@ rules:
     - Ensure requirements/scenarios include a post-apply verification
       expectation for schema validation.
   tasks:
-    - Add a required verification task: run `openspec schema validate <schema-name>` for each affected schema.
+    - 'Add a required verification task: run `openspec schema validate <schema-name>` for each affected schema.'
     - Do not mark apply complete until all required schema validate commands
       pass.
 skillsScope: project
