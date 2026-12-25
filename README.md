@@ -27,7 +27,7 @@ How the schemas relate: `intent-driven` is `behaviour-driven` plus a durable ADR
 
 Executable acceptance testing is not a schema feature. `behaviour-driven` and `intent-driven` both declare the opt-in [`spec-as-source`](https://github.com/intent-driven-dev/skills/tree/main/.agents/skills/spec-as-source) skill, which makes `spec.md` the executable source of truth — fenced-Gherkin authoring, acceptance-first task ordering, and specs/code zone isolation — and pulls in `acceptance-test-authoring` for the runner, extraction, linting, and reports. Install the skill when you want specs run as tests; use either schema alone for the artifact discipline without the test harness.
 
-To try these schemas without installing anything, start from a template repo — [intent-driven-template](https://github.com/intent-driven-dev/intent-driven-template) or [behaviour-driven-template](https://github.com/intent-driven-dev/behaviour-driven-template) — each a starter project with the schema, OpenSpec config, commands, and companion skills already installed.
+To try these schemas without installing anything, start from a template repo — [intent-driven-template](https://github.com/intent-driven-dev/intent-driven-template) or [behavior-driven-template](https://github.com/intent-driven-dev/behavior-driven-template) — each a starter project with the schema, OpenSpec config, commands, and companion skills already installed.
 
 ## Install a Schema
 
@@ -81,7 +81,7 @@ skill, which owns fenced-Gherkin authoring, acceptance-first task ordering, and
 the two spec-first rules.
 
 To try it without installing anything, start from the
-[behaviour-driven-template](https://github.com/intent-driven-dev/behaviour-driven-template) —
+[behavior-driven-template](https://github.com/intent-driven-dev/behavior-driven-template) —
 a starter project with the schema, OpenSpec config, commands, and companion
 skills already installed.
 
